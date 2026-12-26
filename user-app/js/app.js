@@ -202,7 +202,8 @@
           "🔒 <b>Un compte par collègue</b> : chaque technicien ne voit et n'exporte que ses propres rapports et photos." +
         "</div>" +
         '<div style="margin-top:12px;text-align:center;font-size:12px;color:#93a3cf">' +
-          'Comptes synchronisés avec <a href="https://ota-sut5g.lovable.app/" target="_blank" rel="noreferrer" style="color:#fbbf24">ota-sut5g.lovable.app</a>' +
+          'Comptes synchronisés avec <b style="color:#fbbf24">ota-sut5g.lovable.app</b><br/>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="open-lovable-site" style="margin-top:8px">🌐 Ouvrir le site ota-sut5g.lovable.app dans l\'app</button>' +
         "</div>" +
       "</div>" +
     "</div>";
@@ -373,7 +374,8 @@
             '<div class="small">Appuyez sur « + Nouveau rapport » : toutes les cases seront vides, avec suggestions.</div></div>'
           : '<div class="stagger" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">' + cards + "</div>") +
         '<div style="font-size:12px;color:var(--mut);text-align:center;margin-top:4px">' +
-          'Mêmes identifiants et rapports que <a href="https://ota-sut5g.lovable.app/" target="_blank" rel="noreferrer" style="color:var(--acc2)">ota-sut5g.lovable.app</a>' +
+          'Mêmes identifiants et rapports que <b style="color:var(--acc2)">ota-sut5g.lovable.app</b><br/>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="open-lovable-site" style="margin-top:8px">🌐 Ouvrir le site web dans l\'application</button>' +
         "</div>" +
       "</main>" +
       '<div class="bottomnav"><div style="max-width:1000px;margin:0 auto">' +
@@ -1278,6 +1280,14 @@
   function handleAction(act, target) {
     var id = target.getAttribute("data-id");
     if (act === "theme") return cycleTheme();
+    if (act === "open-lovable-site") {
+      if (global.AndroidApp && typeof global.AndroidApp.loadSite === "function") {
+        global.AndroidApp.loadSite("https://ota-sut5g.lovable.app/");
+      } else {
+        global.open("https://ota-sut5g.lovable.app/", "_blank");
+      }
+      return;
+    }
     if (act === "auth-mode") {
       state.authMode = target.getAttribute("data-mode") || "in";
       state.authUsername = $("#auth-username") ? $("#auth-username").value : state.authUsername;

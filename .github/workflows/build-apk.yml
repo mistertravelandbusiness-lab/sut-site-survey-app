@@ -21,6 +21,10 @@ on:
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
+concurrency:
+  group: build-apk-main
+  cancel-in-progress: true
+
 jobs:
   smoke:
     runs-on: ubuntu-latest

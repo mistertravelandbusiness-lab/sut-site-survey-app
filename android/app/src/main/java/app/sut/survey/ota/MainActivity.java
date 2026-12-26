@@ -12,6 +12,7 @@ import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.location.Location;
@@ -96,6 +97,9 @@ public class MainActivity extends Activity {
         if (url == null) return false;
         if (url.startsWith("file:///android_asset/") || url.startsWith("about:") || url.startsWith("blob:") || url.startsWith("data:")) {
             return false;
+        }
+        if (url.startsWith("https://ota-sut5g.lovable.app/")) {
+            return false; // autorise le chargement du site de référence directement dans le WebView
         }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
@@ -300,6 +304,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    public class AppControlInterface {
+        @JavascriptInterface
+        public void loadSite(final String url) {
+            runOnUiThread(() -> {
+                try {
+                    if (url == null || !url.startsWith("https://")) return;
+                    getSharedPreferences("sut_apk_prefs", MODE_PRIVATE).edit().putString("start_url", url).apply();
+                    if (wv != null) wv.loadUrl(url);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void resetApp() {
+            runOnUiThread(() -> {
+                try {
+                    getSharedPreferences("sut_apk_prefs", MODE_PRIVATE).edit().remove("start_url").apply();
+                    if (wv != null) wv.loadUrl("file:///android_asset/www/index.html");
+                } catch (Exception ignored) {}
+            });
+        }
+    }
+
     public class PrintInterface {
         @JavascriptInterface
         public void print() {
@@ -371,6 +398,7 @@ public class MainActivity extends Activity {
         wv.addJavascriptInterface(new CameraPermInterface(), "AndroidCamera");
         wv.addJavascriptInterface(new GeoInterface(), "AndroidGPS");
         wv.addJavascriptInterface(new PrintInterface(), "AndroidPrint");
+        wv.addJavascriptInterface(new AppControlInterface(), "AndroidApp");
         try { CookieManager.getInstance().setAcceptCookie(true); } catch (Exception ignored) {}
         setupDownloads();
 
@@ -482,7 +510,11 @@ public class MainActivity extends Activity {
         try { wv.requestApplyInsets(); } catch (Exception ignored) {}
 
         if (savedInstanceState != null) wv.restoreState(savedInstanceState);
-        else wv.loadUrl("file:///android_asset/www/index.html");
+        else {
+            String savedUrl = getSharedPreferences("sut_apk_prefs", MODE_PRIVATE).getString("start_url", "");
+            if (savedUrl != null && savedUrl.startsWith("https://")) wv.loadUrl(savedUrl);
+            else wv.loadUrl("file:///android_asset/www/index.html");
+        }
     }
 
     private void applyWindowMargins(View v, android.view.WindowInsets insets) {
@@ -548,6 +580,15 @@ public class MainActivity extends Activity {
             try {
                 wv.evaluateJavascript("try{(window.goBackApp?goBackApp():false)===true}catch(e){false}", value -> {
                     if ("true".equals(value)) { backOnce = false; return; }
+                    String curUrl = wv.getUrl();
+                    if (curUrl != null && !curUrl.startsWith("file:///android_asset/")) {
+                        if (wv.canGoBack()) wv.goBack();
+                        else {
+                            getSharedPreferences("sut_apk_prefs", MODE_PRIVATE).edit().remove("start_url").apply();
+                            wv.loadUrl("file:///android_asset/www/index.html");
+                        }
+                        return;
+                    }
                     exitTwice();
                 });
                 return;
