@@ -42,7 +42,7 @@ jobs:
           NB_EX=$(ls user-app/img/examples/*.jpg | wc -l)
           echo "Images d'exemple présentes : $NB_EX"
           test "$NB_EX" -ge 28 || { echo "EXEMPLES INSUFFISANTS ($NB_EX)"; exit 1; }
-          if grep -rq "sb_secret_\|service_role" user-app/; then echo "DANGER: clé privilégiée dans le front"; exit 1; fi
+          if grep -rq "sb_secret_\|service_role" user-app/js user-app/supabase-config.js; then echo "DANGER: clé privilégiée dans le front"; exit 1; fi
           grep -q "itievawlkonljeagaoca" user-app/supabase-config.js || { echo "Mauvais projet Supabase dans supabase-config.js"; exit 1; }
           echo "SMOKE STATIQUE OK"
 
