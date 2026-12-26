@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.sut.survey.ota'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.sut.survey.ota'
+        minSdk 24
+        targetSdk 35
+        versionCode 30
+        versionName '3.0'
+        resConfigs "fr", "en"
+    }
+
+    signingConfigs {
+        release {
+            // Méthode du dépôt de référence : keystore injecté par variables d'environnement en CI.
+            storeFile file(System.getenv('KEYSTORE_PATH') ?: "${System.getProperty('user.home')}/.android/debug.keystore")
+            storeType System.getenv('KEYSTORE_STORETYPE') ?: 'pkcs12'
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'android'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'androiddebugkey'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            applicationIdSuffix ".debug"
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    packagingOptions {
+        resources.excludes += ['META-INF/*']
+    }
+
+    sourceSets {
+        main { assets.srcDirs = ["src/main/assets"] }
+    }
+}

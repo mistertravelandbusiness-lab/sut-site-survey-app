@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#060b18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>SUT Site Survey — Rapports terrain</title>
+  <link rel="icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="css/app.css" />
+  <script>
+    try { var t = localStorage.getItem('sut-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="splash" class="splash-screen">
+    <img src="icon-192.png" alt="SUT" style="width:86px;height:86px;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.45)" />
+    <div style="font-size:28px;font-weight:900;letter-spacing:-.02em">SUT · Site Survey</div>
+    <div style="font-size:13px;opacity:.85">OTA — Rapports terrain</div>
+  </div>
+
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-wrap"></div>
+
+  <!-- Inputs fichiers statiques (hors #app : jamais détruits pendant l'ouverture du sélecteur natif) -->
+  <input id="inp-cam" type="file" accept="image/*" capture="environment" style="display:none" />
+  <input id="inp-gal" type="file" accept="image/*" style="display:none" />
+  <input id="inp-multi" type="file" accept="image/*" multiple style="display:none" />
+
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="js/fields-data.js"></script>
+  <script src="js/template-b64.js"></script>
+  <script src="js/excel-core.js"></script>
+  <script src="js/image.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
